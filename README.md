@@ -19,6 +19,32 @@ with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
     print(response.choices[0]["message"]["content"])
 ```
 
+## 客户归因元数据
+
+`metadata` 保持开放对象，SDK 将其原样发送给 GlobalRouter，不在客户端转换或剥离归因字段：
+
+```python
+with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
+    response = client.chat.send(
+        model="qwen3-32b",
+        messages=[{"role": "user", "content": "你好"}],
+        metadata={
+            "customer_user_id": 12345,  # JSON 整数；也可传字符串 "0012345"
+            "customer_user": "张三",
+            "customer_team": "供应链团队",
+            "project_id": "project_1",  # 其他业务 metadata 保持不变
+        },
+    )
+```
+
+- `customer_user_id` 可选，接受 JSON 整数或字符串；服务端将整数转为十进制字符串保存，字符串去除首尾空白后最多 64 个 Unicode 字符，禁止控制字符，空字符串视为未传。布尔值、浮点数、对象和数组由服务端返回 HTTP 400（`ROUTER_INVALID_CUSTOMER_ATTRIBUTION`）。有前导零的 ID 请使用字符串，勿用浮点数表示大整数。
+- 旧 `customer_user`、`customer_team` 规则不变：可选字符串，去除首尾空白后最多 32 个 Unicode 字符，禁止控制字符；非空 body metadata 优先于原有 `X-Customer-User`、`X-Customer-Team` 请求头。不传用户 ID 时保持旧行为；标准 `user` 字段不替代客户归因字段。
+- `customer_team` 是客户传入的团队名，不是部门，也不是 Portal 的 `teams`。部门由服务端按认证租户查询用户目录：有用户 ID 时只按 ID 查询，未命中不按姓名兜底；没有 ID 时才按 `customer_user` 查询。
+- `customer_user_id`、`customer_user`、`customer_team` 三个字段只用于平台归因，**由服务端剥离，不发送给 Provider**；其他业务 metadata 原样保留，仅剥离后为空时移除整个 `metadata`。SDK 本身不能证明 Provider 侧剥离，需由服务端集成测试验证。
+- Responses 同样可通过 `client.responses.create(..., metadata={...})` 传递，不改变响应协议。
+
+上线前必须先将只负责新字段剥离和脱敏的保护版本部署到全部服务实例，再开放 `customer_user_id`。不得将新字段发送到仍会转发或公开该字段的旧实例。
+
 ## OpenRouter-Compatible Surface
 
 The default high-level resources use GlobalRouter's `/api/v1/*` OpenRouter-compatible facade.
