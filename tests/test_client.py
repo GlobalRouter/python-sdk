@@ -116,8 +116,18 @@ def test_openrouter_surface_headers_and_resources(monkeypatch: pytest.MonkeyPatc
     assert all(request.headers["authorization"] == "Bearer sk-test-local" for request in requests)
 
 
-def test_customer_attribution_body_and_headers_are_sent() -> None:
+@pytest.mark.parametrize("customer_user_id", [None, 9007199254740993, " 00123 "])
+def test_customer_attribution_body_and_headers_are_sent(
+    customer_user_id: int | str | None,
+) -> None:
     requests: list[httpx.Request] = []
+    metadata: dict[str, Any] = {
+        "customer_user": "body-user",
+        "customer_team": "body-team",
+        "project_id": "project_1",
+    }
+    if customer_user_id is not None:
+        metadata["customer_user_id"] = customer_user_id
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
@@ -139,10 +149,8 @@ def test_customer_attribution_body_and_headers_are_sent() -> None:
         client.chat.send(
             model="mock-chat",
             messages=[],
-            metadata={
-                "customer_user": "body-user",
-                "customer_team": "body-team",
-            },
+            user="legacy-user",
+            metadata=metadata.copy(),
         )
         client.request(
             "POST",
@@ -155,12 +163,33 @@ def test_customer_attribution_body_and_headers_are_sent() -> None:
         )
 
     body = json.loads(requests[0].content)
-    assert body["metadata"] == {
-        "customer_user": "body-user",
-        "customer_team": "body-team",
-    }
+    assert body["metadata"] == metadata
+    if customer_user_id is not None:
+        assert type(body["metadata"]["customer_user_id"]) is type(customer_user_id)
+    assert body["user"] == "legacy-user"
     assert requests[1].headers["x-customer-user"] == "header-user"
     assert requests[1].headers["x-customer-team"] == "header-team"
+
+
+def test_chat_example_sends_customer_user_id(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    example_path = Path(__file__).parents[1] / "examples" / "create_chat_completion.py"
+    spec = importlib.util.spec_from_file_location("create_chat_completion_example", example_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.delenv("GLOBALROUTER_EXAMPLE_REAL", raising=False)
+
+    module.main()
+
+    output = capsys.readouterr().out
+    request = json.loads(output.split("# Request JSON\n", 1)[1].split("\n# cURL", 1)[0])
+    assert request["metadata"] == {
+        "customer_user_id": 12345,
+        "customer_user": "张三",
+        "customer_team": "供应链团队",
+    }
 
 
 def test_native_surface_sse_streaming_and_images() -> None:
