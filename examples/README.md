@@ -31,3 +31,13 @@ GlobalRouter Bearer key and official request fields, while GlobalRouter routes
 the request through its dedicated `doubao_audio` provider.
 
 The examples intentionally include only the public `/api/v1` request shapes shown in the GlobalRouter docs.
+
+## 光环国内视频与 URL 素材
+
+`ghyz_cn_video.py` 复用 `client.tasks.create/get`，通过 httpx 调用现有素材 API。入口模型必须由管理员配置；协议参数应与该模型关系一致。
+
+```bash
+python examples/ghyz_cn_video.py --model YOUR_CONFIGURED_MODEL --protocol Seedance
+```
+
+默认只打印请求。设置既有 `GLOBALROUTER_BASE_URL`、`GLOBALROUTER_API_KEY` 后，增加 `--submit` 才发起真实付费请求。可增加 `--source-url` 和 `--asset-type image|video|audio` 创建虚拟人像 URL 素材。示例输出素材 ID；素材引用应通过平台返回的本地 `asset_uri`，并等待素材达到 active 状态，只用于同一凭据的 Seedance 关系。示例不会自动删除真实创建的资源。
