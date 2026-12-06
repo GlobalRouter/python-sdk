@@ -43,3 +43,10 @@ python examples/ghyz_cn_video.py --model YOUR_CONFIGURED_MODEL --protocol Seedan
 ```
 
 默认只打印请求。设置既有 `GLOBALROUTER_BASE_URL`、`GLOBALROUTER_API_KEY` 后，增加 `--submit` 才发起真实付费请求。可增加 `--source-url` 和 `--asset-type image|video|audio` 创建虚拟人像 URL 素材。示例输出素材 ID；素材引用应通过平台返回的本地 `asset_uri`，并等待素材达到 active 状态，只用于同一凭据的 Seedance 关系。示例不会自动删除真实创建的资源。
+
+
+### ADL H3
+
+默认仅展示请求；人工确认费用后执行 `python examples/adl_h3.py --submit --idempotency-key <稳定请求键>`。选择 `MiniMax-H3`、provider `adl`，并在 `provider.options.adl.workflow_id` 指定工作流。各工作流的素材、duration 和 resolution 以服务端元数据为准。Python 示例同时提供同步和异步路径（`--async`）。
+
+仅通过 `/api/v1/videos` 创建和查询，content 入口为 `/api/v1/videos/{id}/content`；不支持 Seedance、原生 H3 和 generic task 创建或重试。按预扣时刻（北京时间时段）的冻结规则及请求 duration 计费；待对账时 `usage.cost` 为 null。收费 POST 不自动重试，网络结果未知时先用原幂等键确认任务，不更换键重复生成。
