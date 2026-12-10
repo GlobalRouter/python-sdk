@@ -19,6 +19,29 @@ with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
     print(response.choices[0]["message"]["content"])
 ```
 
+## 动态渠道策略
+
+`chat.send` 接受完整请求字典。动态渠道 code 通过现有
+`router_metadata.routing_strategy` 字段传入，不需要新增 SDK 方法：
+
+```python
+with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
+    response = client.chat.send(
+        {
+            "model": "qwen3-32b",
+            "messages": [{"role": "user", "content": "使用已配置渠道"}],
+            "router_metadata": {
+                "routing_strategy": os.environ["GLOBALROUTER_ROUTING_STRATEGY"],
+            },
+        }
+    )
+```
+
+- code 来自管理员为当前模型配置的渠道，按去首尾空白后的精确值匹配。
+- 请求体策略优先于 `X-Routing-Strategy` 和 `X-GlobalRouter-Routing-Strategy` 请求头。
+- 未传策略时使用该模型序号最前的 active 渠道配置；模型没有任何渠道配置记录时，合法 code 不参与筛选。
+- API Key 的 `routing_strategy` 是历史字段，不再作为请求默认策略。
+
 ## 客户归因元数据
 
 `metadata` 保持开放对象，SDK 将其原样发送给 GlobalRouter，不在客户端转换或剥离归因字段：

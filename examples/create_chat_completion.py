@@ -29,6 +29,10 @@ REQUEST_BODY: dict[str, Any] = {
         "customer_team": "供应链团队",
     },
 }
+if routing_strategy := os.environ.get("GLOBALROUTER_ROUTING_STRATEGY"):
+    REQUEST_BODY["router_metadata"] = {
+        "routing_strategy": routing_strategy,
+    }
 
 
 def main() -> None:
