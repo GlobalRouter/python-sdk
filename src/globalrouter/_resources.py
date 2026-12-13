@@ -50,8 +50,8 @@ class ChatResource(BaseResource):
     """Chat requests.
 
     Pass a dynamic channel code in the existing request mapping at
-    ``router_metadata.routing_strategy``. Request-body values take precedence over
-    routing strategy headers, and no separate SDK method is required.
+    ``router_metadata.routing_strategy``. Routing strategy headers take precedence
+    over request-body values, and no separate SDK method is required.
     """
 
     def send(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> ChatCompletion:

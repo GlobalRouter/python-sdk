@@ -38,9 +38,9 @@ with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
 ```
 
 - code 来自管理员为当前模型配置的渠道，按去首尾空白后的精确值匹配。
-- 请求体策略优先于 `X-Routing-Strategy` 和 `X-GlobalRouter-Routing-Strategy` 请求头。
-- 未传策略时使用该模型序号最前的 active 渠道配置；模型没有任何渠道配置记录时，合法 code 不参与筛选。
-- API Key 的 `routing_strategy` 是历史字段，不再作为请求默认策略。
+- 来源优先级为 `X-Routing-Strategy` > `X-GlobalRouter-Routing-Strategy` > 请求体 > API Key > 空。
+- 所有来源都未指定时，模型有动态策略则按 `(priority, id)` 使用序号最前的 active 策略；模型没有动态策略时使用固定低价兼容分支。
+- API Key 的 `routing_strategy` 可作为请求默认策略，并且可以选择策略字典中的任意 code。
 
 ## 客户归因元数据
 
