@@ -30,6 +30,7 @@ REQUEST_BODY: dict[str, Any] = {
     },
 }
 if routing_strategy := os.environ.get("GLOBALROUTER_ROUTING_STRATEGY"):
+    # 显式 code 必须存在且对当前租户可见；未设置时由服务端依次解析 Key 策略和租户默认。
     REQUEST_BODY["router_metadata"] = {
         "routing_strategy": routing_strategy,
     }
