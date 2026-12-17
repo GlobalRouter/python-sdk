@@ -17,6 +17,7 @@ python examples/create_image_task.py
 python examples/generate_gemini_image.py
 python examples/create_video.py
 python examples/create_seed_audio.py
+python examples/estimate_video_price.py
 ```
 
 ## Files
@@ -27,6 +28,12 @@ python examples/create_seed_audio.py
 - `generate_gemini_image.py` -> `POST /v1beta/models/{model}:generateContent`, via `client.images.generate_content(...)`.
 - `create_video.py` -> `POST /api/v1/videos`, via `client.videos.create(...)`.
 - `create_seed_audio.py` -> `POST /doubao/api/v3/tts/create`, via `client.audio.seed_audio(...)`.
+- `estimate_video_price.py` -> `POST /api/v1/videos/price-estimate`, via `client.videos.estimate_price(...)`.
+
+视频预估示例从 `GLOBALROUTER_API_KEY`、`GLOBALROUTER_VIDEO_MODEL` 和
+`GLOBALROUTER_VIDEO_RESOLUTION` 读取输入，可选通过
+`GLOBALROUTER_ROUTING_STRATEGY` 指定策略。返回单价以字符串保留，单位固定为
+`second`。预估不创建任务、不调用供应商，也不锁定后续生成价格。
 
 SeedAudio provider selection is server-side: the SDK sends only the
 GlobalRouter Bearer key and official request fields, while GlobalRouter routes

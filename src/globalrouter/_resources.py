@@ -16,6 +16,7 @@ from globalrouter._models import (
     SeedAudioResponse,
     Task,
     VideoJob,
+    VideoPriceEstimate,
 )
 from globalrouter._streaming import aiter_sse_models, iter_sse_models
 
@@ -396,6 +397,44 @@ class VideosResource(BaseResource):
     async def models_async(self) -> APIResponse:
         return await self._client.request_model_async("GET", "/api/v1/videos/models", APIResponse)
 
+    def estimate_price(
+        self,
+        model: str,
+        resolution: str,
+        *,
+        routing_strategy: Optional[str] = None,
+        routing_strategy_header: Optional[str] = None,
+    ) -> VideoPriceEstimate:
+        return self._client.request_model(
+            "POST",
+            "/api/v1/videos/price-estimate",
+            VideoPriceEstimate,
+            json_body={"model": model, "resolution": resolution},
+            headers=_routing_strategy_header(
+                routing_strategy,
+                routing_strategy_header,
+            ),
+        )
+
+    async def estimate_price_async(
+        self,
+        model: str,
+        resolution: str,
+        *,
+        routing_strategy: Optional[str] = None,
+        routing_strategy_header: Optional[str] = None,
+    ) -> VideoPriceEstimate:
+        return await self._client.request_model_async(
+            "POST",
+            "/api/v1/videos/price-estimate",
+            VideoPriceEstimate,
+            json_body={"model": model, "resolution": resolution},
+            headers=_routing_strategy_header(
+                routing_strategy,
+                routing_strategy_header,
+            ),
+        )
+
 
 class TasksResource(BaseResource):
     def create(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> Task:
@@ -704,3 +743,12 @@ def _idempotency_header(value: Any) -> Optional[dict[str, str]]:
     if value is None:
         return None
     return {"Idempotency-Key": str(value)}
+
+
+def _routing_strategy_header(
+    value: Optional[str],
+    header: Optional[str],
+) -> Optional[dict[str, str]]:
+    if value is None:
+        return None
+    return {header or "X-Routing-Strategy": value}
