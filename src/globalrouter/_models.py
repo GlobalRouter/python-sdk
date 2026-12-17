@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Optional, Union
+from typing import Any, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -135,6 +135,11 @@ class VideoJob(GlobalRouterModel):
     content_url: Optional[str] = None
     usage: Any = None
     error: Any = None
+
+
+class VideoPriceEstimate(GlobalRouterModel):
+    estimated_unit_price: str
+    billing_unit: Literal["second"]
 
 
 class SeedAudioSubtitleWord(GlobalRouterModel):

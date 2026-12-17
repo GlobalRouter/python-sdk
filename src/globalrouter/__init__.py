@@ -20,6 +20,7 @@ from globalrouter._models import (
     SeedAudioSubtitleWord,
     Task,
     VideoJob,
+    VideoPriceEstimate,
 )
 
 __all__ = [
@@ -44,4 +45,5 @@ __all__ = [
     "SeedAudioSubtitleWord",
     "Task",
     "VideoJob",
+    "VideoPriceEstimate",
 ]
