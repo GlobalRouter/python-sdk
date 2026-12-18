@@ -37,12 +37,12 @@ with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
     )
 ```
 
-- code 来自管理员为当前模型配置的渠道，按去首尾空白后的精确值匹配。
+- code 来自管理员配置且对当前租户可见的策略，按去首尾空白后的精确值匹配。
 - 来源优先级为 `X-Routing-Strategy` > `X-GlobalRouter-Routing-Strategy` > 请求体 > `router_metadata.routing_strategy` > API Key。已选来源无效时直接报错，不会尝试低优先级来源。
 - 所有显式来源都缺失时，先使用当前租户的 `tenant_default` 策略；没有租户默认时使用旧低价兼容路径，不会自动选择其他 active 模型策略。
 - API Key 的 `routing_strategy` 可作为请求默认策略，并且可以选择策略字典中当前租户可见的任意 code。
 - 策略的租户可见范围由管理员统一配置。不可见 code 与未知 code 行为一致；不可见策略不会出现在 API Key 策略选项中，也不能保存为默认策略。
-- 任意选定 code 都必须存在且对当前租户可见。策略主记录存在但当前模型没有该 code 的配置时，只有 `price`、`quality` 分别回退到低价/优质兼容路径；普通自定义 `default` 返回 `ROUTER_STRATEGY_UNAVAILABLE`。
+- 任意选定 code 都必须存在且对当前租户可见。策略主记录存在但当前模型没有该 code 的配置时，无论来源为请求头、请求体、API Key 还是租户默认，所有 code（包括 `price`、`quality` 和自定义 `default`）均回退旧低价兼容路径，不改用低优先级策略，也不继承其他策略的关系或倍率。例如上面的环境变量指定了一个仅配置视频模型的可见策略，聊天请求仍走旧低价路径。
 - 删除策略会同时删除其全部模型配置，但保留 API Key 上的 code。之后用同一 code 重建时，旧 Key 会自动按新策略重新执行可见性、模型配置和关系校验；旧模型配置不会恢复。
 
 ## 客户归因元数据
