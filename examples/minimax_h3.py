@@ -40,7 +40,7 @@ def main() -> None:
     print("GR 视频查询", call(f"/api/v1/videos/{compatible['id']}"))
     # 异步任务需持续轮询直到终态；有视频结果不代表计费已经结算。
     # 缺真实计量时任务等待结算；预占估算不作为最终扣费。
-    # 不要在 provider.options 中覆盖公开字段或传入模型名／计量字段。
+    # Provider 和 provider.options 不由客户端指定；实际渠道由服务端配置决定。
 
 
 if __name__ == "__main__":

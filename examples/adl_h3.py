@@ -1,4 +1,4 @@
-"""ADL H3：显式提交，使用同一幂等键恢复请求；默认只展示参数。"""
+"""使用服务端已配置路由的 H3 模型；默认只展示参数，显式提交可恢复请求。"""
 
 import argparse
 import asyncio
@@ -14,9 +14,6 @@ def request_body() -> dict:
         "model": "MiniMax-H3", "prompt": "黄昏海边，镜头缓缓推进",
         "duration": 3, "resolution": "768p", "aspect_ratio": "16:9",
         "generate_audio": True,
-        "provider": {"provider_id": "adl", "options": {"adl": {
-            "workflow_id": "minimax_h3_lightx2v_no_pic",
-        }}},
     }
 
 

@@ -16,13 +16,13 @@ from globalrouter import GlobalRouter  # noqa: E402
 
 def video_request(model: str, protocol: str, prompt: str) -> dict:
     video_input = {"content": [{"type": "text", "text": prompt}]} if protocol == "Seedance" else {"input": {"prompt": prompt}, "parameters": {}}
-    return {"type": "video_generation", "model": model, "routing": {"provider": "ghyz_cn"}, "input": video_input}
+    return {"type": "video_generation", "model": model, "input": video_input}
 
 
 def create_portrait(http: httpx.Client, source_url: str, asset_type: str) -> str:
-    group = http.post("/api/v1/assets/groups", json={"provider": "ghyz_cn", "name": "SDK portrait", "group_type": "AIGC"})
+    group = http.post("/api/v1/assets/groups", json={"name": "SDK portrait", "group_type": "AIGC"})
     group.raise_for_status()
-    asset = http.post("/api/v1/assets", json={"provider": "ghyz_cn", "group_id": group.json()["id"], "name": "SDK URL asset", "source_url": source_url, "asset_type": asset_type})
+    asset = http.post("/api/v1/assets", json={"group_id": group.json()["id"], "name": "SDK URL asset", "source_url": source_url, "asset_type": asset_type})
     asset.raise_for_status()
     return asset.json()["id"]
 

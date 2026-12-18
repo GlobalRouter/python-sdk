@@ -21,8 +21,9 @@ with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
 
 ## 动态渠道策略
 
-`chat.send` 接受完整请求字典。动态渠道 code 通过现有
-`router_metadata.routing_strategy` 字段传入，不需要新增 SDK 方法：
+`chat.send` 接受完整请求字典。可通过现有
+`router_metadata.routing_strategy` 字段向服务端提交动态策略 code，不需要新增 SDK 方法。
+SDK 不选择 Provider；实际渠道由 GlobalRouter 服务端策略和兜底决定：
 
 ```python
 with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
@@ -44,6 +45,17 @@ with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
 - 策略的租户可见范围由管理员统一配置。不可见 code 与未知 code 行为一致；不可见策略不会出现在 API Key 策略选项中，也不能保存为默认策略。
 - 任意选定 code 都必须存在且对当前租户可见。策略主记录存在但当前模型没有该 code 的配置时，无论来源为请求头、请求体、API Key 还是租户默认，所有 code（包括 `price`、`quality` 和自定义 `default`）均回退旧低价兼容路径，不改用低优先级策略，也不继承其他策略的关系或倍率。例如上面的环境变量指定了一个仅配置视频模型的可见策略，聊天请求仍走旧低价路径。
 - 删除策略会同时删除其全部模型配置，但保留 API Key 上的 code。之后用同一 code 重建时，旧 Key 会自动按新策略重新执行可见性、模型配置和关系校验；旧模型配置不会恢复。
+
+### Provider 请求兼容
+
+旧调用中的 `provider` 请求字段、整个 `provider.options` 对象，以及模型目录查询中的
+`provider` 筛选仍可由 SDK 构造并发送，以保持源码和请求兼容；GlobalRouter 忽略这些值。
+SDK 不按 Provider 选路，也不会把 `provider.options` 搬到其他请求字段。请在服务端配置模型、
+策略和可用渠道；实际执行渠道由服务端策略与现有兜底规则决定。
+
+跨 SDK/服务端版本重试已有任务时，旧任务保存的请求指纹可能与忽略 Provider 后的新请求不匹配，
+服务端会保留原有 `409 TASK_IDEMPOTENCY_CONFLICT`（或 ADL 专属冲突），不会由 SDK 自动换键或重试。
+遇到冲突时先查询原任务，不要自动生成新幂等键重提。
 
 ## 客户归因元数据
 
@@ -97,7 +109,9 @@ providers = client.providers.list()
 ### Image generation
 
 `client.images` uses the `/api/v1/images` contract. Image-generation parameters are
-sent unchanged, including provider selection and reference images.
+sent unchanged, including reference images. Legacy `provider` request fields
+remain accepted by the SDK for compatibility, but GlobalRouter ignores them and
+determines the actual provider server-side.
 
 ```python
 reference_url = "https://assets.example.test/reference.jpg"
@@ -106,7 +120,6 @@ image = client.images.generate(
     model="gpt-image-2",
     prompt="Edit the character outfit while preserving facial features.",
     size="1792x1024",
-    provider={"provider_id": "ghyz"},
     input_references=[
         {
             "type": "image_url",

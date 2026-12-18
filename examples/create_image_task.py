@@ -25,15 +25,6 @@ REQUEST_BODY: dict[str, Any] = {
         }
     ],
     "size": "1024x1024",
-    "provider": {
-        "provider_id": "doubao_gr",
-        "options": {
-            "doubao_gr": {
-                "watermark": False,
-                "force_single": False,
-            },
-        },
-    },
     "metadata": {
         "client_request_id": "client-001",
     },

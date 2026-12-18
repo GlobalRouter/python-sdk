@@ -51,8 +51,10 @@ class ChatResource(BaseResource):
     """Chat requests.
 
     Pass a dynamic channel code in the existing request mapping at
-    ``router_metadata.routing_strategy``. Routing strategy headers take precedence
-    over request-body values, and no separate SDK method is required.
+    ``router_metadata.routing_strategy``. The SDK sends the strategy request;
+    GlobalRouter applies its server-side policy and fallback to determine the
+    actual provider. Legacy ``provider`` fields, including ``provider.options``,
+    remain pass-through for compatibility and are ignored by the server.
     """
 
     def send(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> ChatCompletion:
@@ -171,6 +173,12 @@ class EmbeddingsResource(BaseResource):
 
 
 class ModelsResource(BaseResource):
+    """Model catalog operations.
+
+    The ``provider`` query parameter remains accepted for compatibility, but
+    GlobalRouter ignores it as a filter.
+    """
+
     def list(self, **params: Any) -> ModelList:
         return self._client.request_model("GET", "/api/v1/models", ModelList, params=params)
 
@@ -349,6 +357,13 @@ class ProvidersResource(BaseResource):
 
 
 class VideosResource(BaseResource):
+    """Video operations.
+
+    Legacy ``provider`` request fields, including the complete
+    ``provider.options`` object, remain pass-through for compatibility and are
+    ignored by the server. Server-side policy and fallback determine execution.
+    """
+
     def create(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> VideoJob:
         return self._client.request_model_once(
             "POST",
@@ -437,6 +452,12 @@ class VideosResource(BaseResource):
 
 
 class TasksResource(BaseResource):
+    """Task operations.
+
+    Client-supplied provider controls remain compatible request data but do not
+    select an execution provider; GlobalRouter resolves execution server-side.
+    """
+
     def create(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> Task:
         return self._client.request_model_once(
             "POST",
@@ -551,6 +572,13 @@ class TasksResource(BaseResource):
 
 
 class ImagesResource(BaseResource):
+    """Image operations.
+
+    Legacy ``provider`` request fields, including the complete
+    ``provider.options`` object, remain pass-through for compatibility and are
+    ignored by the server. Server-side policy and fallback determine execution.
+    """
+
     def generate(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> APIResponse:
         return self._client.request_model(
             "POST",

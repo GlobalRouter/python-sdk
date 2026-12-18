@@ -44,6 +44,7 @@ The examples intentionally include only the public `/api/v1` request shapes show
 ## 光环国内视频与 URL 素材
 
 `ghyz_cn_video.py` 复用 `client.tasks.create/get`，通过 httpx 调用现有素材 API。入口模型必须由管理员配置；协议参数应与该模型关系一致。
+请求不指定 Provider；请先确认服务端已有策略或兜底配置可执行该模型和协议。素材创建也使用服务端配置，不由示例指定 Provider。
 
 ```bash
 python examples/ghyz_cn_video.py --model YOUR_CONFIGURED_MODEL --protocol Seedance
@@ -54,6 +55,6 @@ python examples/ghyz_cn_video.py --model YOUR_CONFIGURED_MODEL --protocol Seedan
 
 ### ADL H3
 
-默认仅展示请求；人工确认费用后执行 `python examples/adl_h3.py --submit --idempotency-key <稳定请求键>`。选择 `MiniMax-H3`、provider `adl`，并在 `provider.options.adl.workflow_id` 指定工作流。各工作流的素材、duration 和 resolution 以服务端元数据为准。Python 示例同时提供同步和异步路径（`--async`）。
+默认仅展示请求；人工确认费用后执行 `python examples/adl_h3.py --submit --idempotency-key <稳定请求键>`。使用管理员已配置且可执行的 `MiniMax-H3` 模型；请求不指定 Provider 或工作流，实际渠道及可用工作流由服务端策略和配置决定。各工作流的素材、duration 和 resolution 以服务端元数据为准。Python 示例同时提供同步和异步路径（`--async`）。
 
 仅通过 `/api/v1/videos` 创建和查询，content 入口为 `/api/v1/videos/{id}/content`；不支持 Seedance、原生 H3 和 generic task 创建或重试。按预扣时刻（北京时间时段）的冻结规则及请求 duration 计费；待对账时 `usage.cost` 为 null。收费 POST 不自动重试，网络结果未知时先用原幂等键确认任务，不更换键重复生成。
