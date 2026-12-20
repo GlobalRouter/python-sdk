@@ -21,8 +21,13 @@ def test_video_estimate_price_preserves_string_and_strategy_header(
         return httpx.Response(
             200,
             json={
-                "estimated_unit_price": "0.24000000",
-                "billing_unit": "second",
+                "data": [{
+                    "model": "video-model",
+                    "resolution": "1080p",
+                    "unit_price": "0.48000000",
+                    "estimated_unit_price": "0.24000000",
+                    "billing_unit": "second",
+                }],
             },
         )
 
@@ -33,18 +38,18 @@ def test_video_estimate_price_preserves_string_and_strategy_header(
     ) as client:
         estimate = client.videos.estimate_price(
             "video-model",
-            "1080p",
             routing_strategy="premium" if strategy_header else None,
             routing_strategy_header=strategy_header,
         )
 
-    assert estimate.estimated_unit_price == "0.24000000"
-    assert estimate.billing_unit == "second"
+    assert len(estimate.data) == 1
+    assert estimate.data[0].estimated_unit_price == "0.24000000"
+    assert estimate.data[0].unit_price == "0.48000000"
+    assert estimate.data[0].billing_unit == "second"
     assert requests[0].method == "POST"
     assert requests[0].url.path == "/api/v1/videos/price-estimate"
     assert json.loads(requests[0].content) == {
         "model": "video-model",
-        "resolution": "1080p",
     }
     assert requests[0].headers["Authorization"] == "Bearer sk-test-local"
     if strategy_header:
@@ -59,10 +64,7 @@ async def test_video_estimate_price_async_and_nested_numeric_error() -> None:
         requests.append(request)
         return httpx.Response(
             200,
-            json={
-                "estimated_unit_price": "0.00000001",
-                "billing_unit": "second",
-            },
+            json={"data": []},
         )
 
     async with GlobalRouter(
@@ -71,13 +73,12 @@ async def test_video_estimate_price_async_and_nested_numeric_error() -> None:
         async_transport=httpx.MockTransport(handler),
     ) as client:
         estimate = await client.videos.estimate_price_async(
-            "video-model",
-            "720p",
             routing_strategy="stable",
             routing_strategy_header="X-GlobalRouter-Routing-Strategy",
         )
 
-    assert estimate.estimated_unit_price == "0.00000001"
+    assert estimate.data == []
+    assert json.loads(requests[0].content) == {}
     assert requests[0].headers["X-GlobalRouter-Routing-Strategy"] == "stable"
 
     def error_handler(request: httpx.Request) -> httpx.Response:

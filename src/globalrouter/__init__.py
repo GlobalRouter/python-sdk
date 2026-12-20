@@ -21,6 +21,7 @@ from globalrouter._models import (
     Task,
     VideoJob,
     VideoPriceEstimate,
+    VideoPriceEstimateResponse,
 )
 
 __all__ = [
@@ -46,4 +47,5 @@ __all__ = [
     "Task",
     "VideoJob",
     "VideoPriceEstimate",
+    "VideoPriceEstimateResponse",
 ]

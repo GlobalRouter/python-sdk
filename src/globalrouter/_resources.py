@@ -16,7 +16,7 @@ from globalrouter._models import (
     SeedAudioResponse,
     Task,
     VideoJob,
-    VideoPriceEstimate,
+    VideoPriceEstimateResponse,
 )
 from globalrouter._streaming import aiter_sse_models, iter_sse_models
 
@@ -414,17 +414,17 @@ class VideosResource(BaseResource):
 
     def estimate_price(
         self,
-        model: str,
-        resolution: str,
+        model: Optional[str] = None,
+        resolution: Optional[str] = None,
         *,
         routing_strategy: Optional[str] = None,
         routing_strategy_header: Optional[str] = None,
-    ) -> VideoPriceEstimate:
+    ) -> VideoPriceEstimateResponse:
         return self._client.request_model(
             "POST",
             "/api/v1/videos/price-estimate",
-            VideoPriceEstimate,
-            json_body={"model": model, "resolution": resolution},
+            VideoPriceEstimateResponse,
+            json_body=self._payload(None, {"model": model, "resolution": resolution}),
             headers=_routing_strategy_header(
                 routing_strategy,
                 routing_strategy_header,
@@ -433,17 +433,17 @@ class VideosResource(BaseResource):
 
     async def estimate_price_async(
         self,
-        model: str,
-        resolution: str,
+        model: Optional[str] = None,
+        resolution: Optional[str] = None,
         *,
         routing_strategy: Optional[str] = None,
         routing_strategy_header: Optional[str] = None,
-    ) -> VideoPriceEstimate:
+    ) -> VideoPriceEstimateResponse:
         return await self._client.request_model_async(
             "POST",
             "/api/v1/videos/price-estimate",
-            VideoPriceEstimate,
-            json_body={"model": model, "resolution": resolution},
+            VideoPriceEstimateResponse,
+            json_body=self._payload(None, {"model": model, "resolution": resolution}),
             headers=_routing_strategy_header(
                 routing_strategy,
                 routing_strategy_header,

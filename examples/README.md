@@ -30,10 +30,11 @@ python examples/estimate_video_price.py
 - `create_seed_audio.py` -> `POST /doubao/api/v3/tts/create`, via `client.audio.seed_audio(...)`.
 - `estimate_video_price.py` -> `POST /api/v1/videos/price-estimate`, via `client.videos.estimate_price(...)`.
 
-视频预估示例从 `GLOBALROUTER_API_KEY`、`GLOBALROUTER_VIDEO_MODEL` 和
-`GLOBALROUTER_VIDEO_RESOLUTION` 读取输入，可选通过
-`GLOBALROUTER_ROUTING_STRATEGY` 指定策略。返回单价以字符串保留，单位固定为
-`second`。预估不创建任务、不调用供应商，也不锁定后续生成价格。
+视频预估示例需要 `GLOBALROUTER_API_KEY`。不设 `GLOBALROUTER_VIDEO_MODEL` 和
+`GLOBALROUTER_VIDEO_RESOLUTION` 时查询所有可访问视频模型；仅设模型时查询该模型的全部
+已配置分辨率。分辨率不能单独设置。可选通过 `GLOBALROUTER_ROUTING_STRATEGY` 指定策略。
+`data` 始终是数组，每条包含每秒刊例价和路由折后价（字符串）。预估不创建任务、不调用
+供应商，也不锁定后续生成价格。
 
 SeedAudio provider selection is server-side: the SDK sends only the
 GlobalRouter Bearer key and official request fields, while GlobalRouter routes

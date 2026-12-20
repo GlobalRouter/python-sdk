@@ -138,8 +138,15 @@ class VideoJob(GlobalRouterModel):
 
 
 class VideoPriceEstimate(GlobalRouterModel):
+    model: str
+    resolution: str
+    unit_price: str
     estimated_unit_price: str
     billing_unit: Literal["second"]
+
+
+class VideoPriceEstimateResponse(GlobalRouterModel):
+    data: list[VideoPriceEstimate]
 
 
 class SeedAudioSubtitleWord(GlobalRouterModel):

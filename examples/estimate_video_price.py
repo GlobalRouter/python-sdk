@@ -8,15 +8,11 @@ from globalrouter import GlobalRouter
 
 def main() -> int:
     api_key = os.environ.get("GLOBALROUTER_API_KEY", "").strip()
-    model = os.environ.get("GLOBALROUTER_VIDEO_MODEL", "").strip()
-    resolution = os.environ.get("GLOBALROUTER_VIDEO_RESOLUTION", "").strip()
+    model = os.environ.get("GLOBALROUTER_VIDEO_MODEL", "").strip() or None
+    resolution = os.environ.get("GLOBALROUTER_VIDEO_RESOLUTION", "").strip() or None
     strategy = os.environ.get("GLOBALROUTER_ROUTING_STRATEGY", "").strip() or None
-    if not api_key or not model or not resolution:
-        print(
-            "Set GLOBALROUTER_API_KEY, GLOBALROUTER_VIDEO_MODEL, and "
-            "GLOBALROUTER_VIDEO_RESOLUTION.",
-            file=sys.stderr,
-        )
+    if not api_key:
+        print("Set GLOBALROUTER_API_KEY.", file=sys.stderr)
         return 2
 
     with GlobalRouter(api_key=api_key) as client:
@@ -25,9 +21,11 @@ def main() -> int:
             resolution,
             routing_strategy=strategy,
         )
-    print(
-        f"estimated_unit_price={estimate.estimated_unit_price} billing_unit={estimate.billing_unit}"
-    )
+    for price in estimate.data:
+        print(
+            f"model={price.model} resolution={price.resolution} unit_price={price.unit_price} "
+            f"estimated_unit_price={price.estimated_unit_price} billing_unit={price.billing_unit}"
+        )
     return 0
 
 
