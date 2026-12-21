@@ -53,8 +53,9 @@ class ChatResource(BaseResource):
     Pass a dynamic channel code in the existing request mapping at
     ``router_metadata.routing_strategy``. The SDK sends the strategy request;
     GlobalRouter applies its server-side policy and fallback to determine the
-    actual provider. Legacy ``provider`` fields, including ``provider.options``,
-    remain pass-through for compatibility and are ignored by the server.
+    actual provider. Legacy string ``provider`` fields remain pass-through for
+    compatibility and are ignored by the server; object-provider ``provider_id``
+    and ``provider.options`` remain active.
     """
 
     def send(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> ChatCompletion:
@@ -175,8 +176,7 @@ class EmbeddingsResource(BaseResource):
 class ModelsResource(BaseResource):
     """Model catalog operations.
 
-    The ``provider`` query parameter remains accepted for compatibility, but
-    GlobalRouter ignores it as a filter.
+    The ``provider`` query parameter filters the returned catalog by provider.
     """
 
     def list(self, **params: Any) -> ModelList:
@@ -359,9 +359,10 @@ class ProvidersResource(BaseResource):
 class VideosResource(BaseResource):
     """Video operations.
 
-    Legacy ``provider`` request fields, including the complete
-    ``provider.options`` object, remain pass-through for compatibility and are
-    ignored by the server. Server-side policy and fallback determine execution.
+    Legacy string ``provider`` request fields remain pass-through for
+    compatibility and are ignored by the server. Object-form ``provider_id`` and
+    ``provider.options`` remain active. Server-side policy and fallback
+    determine execution.
     """
 
     def create(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> VideoJob:
@@ -454,8 +455,9 @@ class VideosResource(BaseResource):
 class TasksResource(BaseResource):
     """Task operations.
 
-    Client-supplied provider controls remain compatible request data but do not
-    select an execution provider; GlobalRouter resolves execution server-side.
+    String provider controls remain compatible request data and are ignored.
+    Object provider selections, including provider_id and options, remain
+    active; GlobalRouter still resolves final execution server-side.
     """
 
     def create(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> Task:
@@ -574,9 +576,10 @@ class TasksResource(BaseResource):
 class ImagesResource(BaseResource):
     """Image operations.
 
-    Legacy ``provider`` request fields, including the complete
-    ``provider.options`` object, remain pass-through for compatibility and are
-    ignored by the server. Server-side policy and fallback determine execution.
+    Legacy string ``provider`` request fields remain pass-through for
+    compatibility and are ignored by the server. Object-form ``provider_id`` and
+    ``provider.options`` remain active. Server-side policy and fallback
+    determine execution.
     """
 
     def generate(self, request: Optional[Mapping[str, Any]] = None, **params: Any) -> APIResponse:

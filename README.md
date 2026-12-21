@@ -48,10 +48,11 @@ with GlobalRouter(api_key=os.environ["GLOBALROUTER_API_KEY"]) as client:
 
 ### Provider 请求兼容
 
-旧调用中的 `provider` 请求字段、整个 `provider.options` 对象，以及模型目录查询中的
-`provider` 筛选仍可由 SDK 构造并发送，以保持源码和请求兼容；GlobalRouter 忽略这些值。
-SDK 不按 Provider 选路，也不会把 `provider.options` 搬到其他请求字段。请在服务端配置模型、
-策略和可用渠道；实际执行渠道由服务端策略与现有兜底规则决定。
+旧调用中的字符串 `provider` 请求字段仍可由 SDK 构造并发送，但 GlobalRouter 会忽略该值。
+对象型 `provider` 保留，`provider.provider_id` 与 `provider.options` 参与路由与参数处理；
+模型目录查询中的 `provider` 筛选也保持生效。SDK 按原样透传这些字段，不会把
+`provider.options` 搬到其他请求字段。请在服务端配置模型、策略和可用渠道；实际执行渠道由
+服务端策略与现有兜底规则决定。
 
 跨 SDK/服务端版本重试已有任务时，旧任务保存的请求指纹可能与忽略 Provider 后的新请求不匹配，
 服务端会保留原有 `409 TASK_IDEMPOTENCY_CONFLICT`（或 ADL 专属冲突），不会由 SDK 自动换键或重试。

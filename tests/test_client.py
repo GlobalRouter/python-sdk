@@ -82,7 +82,12 @@ def test_openrouter_surface_headers_and_resources(monkeypatch: pytest.MonkeyPatc
         if request.url.path == "/api/v1/videos/task_video":
             return httpx.Response(
                 200,
-                json={"id": "task_video", "object": "video.generation", "status": "completed"},
+                json={
+                    "id": "task_video",
+                    "object": "video.generation",
+                    "status": "completed",
+                    "provider": "doubao",
+                },
             )
         if request.url.path == "/api/v1/videos/task_video/content":
             return httpx.Response(200, json={"data": [{"url": "https://example.test/v.mp4"}]})
@@ -108,7 +113,9 @@ def test_openrouter_surface_headers_and_resources(monkeypatch: pytest.MonkeyPatc
         assert c.keys.delete("key_2").deleted is True
         assert c.providers.list().data[0]["id"] == "doubao"
         assert c.videos.create(model="seedance-video", prompt="demo", idempotency_key="idem_1").id
-        assert c.videos.get("task_video").status == "completed"
+        job = c.videos.get("task_video")
+        assert job.status == "completed"
+        assert job.provider == "doubao"
         assert c.videos.content("task_video").data[0]["url"]
         assert c.videos.models().data[0]["id"] == "seedance-video"
 
